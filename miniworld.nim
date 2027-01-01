@@ -1,7 +1,7 @@
 import raylib
 import std/os
 import std/math
-import terrain
+import world/terrain
 
 const MapFile = "maps/chapter1.json"
 

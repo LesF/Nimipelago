@@ -1,0 +1,39 @@
+{
+  "id": "island_01",
+  "name": "First Landing",
+  "mapFile": "maps/chapter1.json",
+  "seedOverride": null,
+  "seedLocked": true,
+  "tier": 1,
+  "nextIslandId": "island_02",
+  "transitSeconds": 15.0,
+  "resourceNodes": [],
+  "proceduralRules": [
+    {
+      "resource": "timber",
+      "allowedSurfaces": ["sGrass"],
+      "minHeightRel": 0.05,
+      "maxSlope": 0.25,
+      "count": 3,
+      "richness": 1.0
+    },
+    {
+      "resource": "iron_ore",
+      "allowedSurfaces": ["sGrass", "sRock"],
+      "minHeightRel": 0.15,
+      "maxSlope": 0.35,
+      "count": 2,
+      "richness": 1.2
+    }
+  ],
+  "goal": {
+    "deliveries": [
+      { "resource": "planks", "qty": 10.0 },
+      { "resource": "iron_plate", "qty": 6.0 }
+    ],
+    "requiredOutputPerMin": [],
+    "requireDock": true,
+    "requireShip": true
+  }
+}
+

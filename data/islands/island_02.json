@@ -1,0 +1,28 @@
+{
+  "id": "island_02",
+  "name": "Iron Ridge",
+  "mapFile": "maps/chapter1.json",
+  "seedOverride": 2048,
+  "seedLocked": true,
+  "tier": 2,
+  "nextIslandId": null,
+  "transitSeconds": 20.0,
+  "resourceNodes": [],
+  "proceduralRules": [
+    {
+      "resource": "iron_ore",
+      "allowedSurfaces": ["sRock", "sGrass"],
+      "minHeightRel": 0.2,
+      "maxSlope": 0.38,
+      "count": 4,
+      "richness": 1.5
+    }
+  ],
+  "goal": {
+    "deliveries": [],
+    "requiredOutputPerMin": [],
+    "requireDock": true,
+    "requireShip": false
+  }
+}
+

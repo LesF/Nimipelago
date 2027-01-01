@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 1,
+  "resources": [
+    { "id": "timber", "name": "Timber", "category": "rcRaw", "unit": "logs" },
+    { "id": "iron_ore", "name": "Iron Ore", "category": "rcRaw", "unit": "tonnes" },
+    { "id": "planks", "name": "Planks", "category": "rcComponent", "unit": "bundles" },
+    { "id": "iron_plate", "name": "Iron Plate", "category": "rcComponent", "unit": "plates" },
+    { "id": "cargo_sloop", "name": "Cargo Sloop", "category": "rcVessel", "unit": "ships" }
+  ],
+  "recipes": [
+    {
+      "id": "log_timber",
+      "name": "Harvest Timber",
+      "tier": 1,
+      "cycleSeconds": 2.0,
+      "inputs": [],
+      "outputs": [{ "resource": "timber", "qty": 2.0 }]
+    },
+    {
+      "id": "mine_iron",
+      "name": "Mine Iron Ore",
+      "tier": 1,
+      "cycleSeconds": 3.0,
+      "inputs": [],
+      "outputs": [{ "resource": "iron_ore", "qty": 2.0 }]
+    },
+    {
+      "id": "saw_planks",
+      "name": "Saw Planks",
+      "tier": 1,
+      "cycleSeconds": 2.0,
+      "inputs": [{ "resource": "timber", "qty": 2.0 }],
+      "outputs": [{ "resource": "planks", "qty": 3.0 }]
+    },
+    {
+      "id": "smelt_iron",
+      "name": "Smelt Iron Plate",
+      "tier": 1,
+      "cycleSeconds": 3.0,
+      "inputs": [{ "resource": "iron_ore", "qty": 2.0 }],
+      "outputs": [{ "resource": "iron_plate", "qty": 2.0 }]
+    },
+    {
+      "id": "build_sloop",
+      "name": "Build Cargo Sloop",
+      "tier": 1,
+      "cycleSeconds": 10.0,
+      "inputs": [
+        { "resource": "planks", "qty": 10.0 },
+        { "resource": "iron_plate", "qty": 6.0 }
+      ],
+      "outputs": [{ "resource": "cargo_sloop", "qty": 1.0 }]
+    }
+  ],
+  "buildings": [
+    {
+      "id": "extractor",
+      "name": "Resource Extractor",
+      "kind": "bkExtractor",
+      "tier": 1,
+      "buildCost": [{ "resource": "timber", "qty": 5.0 }],
+      "allowedRecipes": ["log_timber", "mine_iron"]
+    },
+    {
+      "id": "workshop",
+      "name": "Workshop",
+      "kind": "bkProcessor",
+      "tier": 1,
+      "buildCost": [
+        { "resource": "timber", "qty": 6.0 },
+        { "resource": "iron_ore", "qty": 4.0 }
+      ],
+      "allowedRecipes": ["saw_planks", "smelt_iron"]
+    },
+    {
+      "id": "dock",
+      "name": "Shipping Dock",
+      "kind": "bkDock",
+      "tier": 1,
+      "buildCost": [
+        { "resource": "planks", "qty": 8.0 },
+        { "resource": "iron_plate", "qty": 4.0 }
+      ],
+      "allowedRecipes": []
+    },
+    {
+      "id": "shipyard",
+      "name": "Shipyard",
+      "kind": "bkShipyard",
+      "tier": 1,
+      "buildCost": [
+        { "resource": "planks", "qty": 10.0 },
+        { "resource": "iron_plate", "qty": 6.0 }
+      ],
+      "allowedRecipes": ["build_sloop"]
+    }
+  ]
+}
+
