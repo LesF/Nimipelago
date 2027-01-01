@@ -93,3 +93,36 @@ suite "Nimipelago headless scaffold":
     removeFile(tmpSave)
     removeDir(tmpExport)
 
+  test "vehicle catalog, driveable selection, and proximity switching":
+    let cat = loadCatalog("data/catalog.json")
+    check cat.hasVehicle(VehicleTypeId("truck"))
+    check cat.hasVehicle(VehicleTypeId("truck_flat"))
+    check cat.hasVehicle(VehicleTypeId("delivery"))
+    check cat.hasVehicle(VehicleTypeId("delivery_flat"))
+    check cat.hasVehicle(VehicleTypeId("tractor"))
+    check cat.hasVehicle(VehicleTypeId("tractor_shovel"))
+    check cat.getVehicle(VehicleTypeId("truck")).driveable
+    check not cat.getVehicle(VehicleTypeId("tractor")).driveable
+
+    let islandDefs = loadIslandDefs("data/islands")
+    let isl1Def = islandDefs[IslandId("island_01")]
+    var world = initWorld([isl1Def])
+    let isl = addr world.islands[isl1Def.id]
+
+    discard isl[].spawnVehicle(cat, VehicleTypeId("truck"), 0.0f, 0.0f)
+    discard isl[].spawnVehicle(cat, VehicleTypeId("tractor"), 5.0f, 0.0f)
+    discard isl[].spawnVehicle(cat, VehicleTypeId("delivery"), 12.0f, 0.0f)
+    discard isl[].spawnVehicle(cat, VehicleTypeId("delivery_flat"), 200.0f, 0.0f)
+
+    # First driveable vehicle is auto-selected
+    check isl[].activeVehicleIndex == 0
+
+    # Proximity switch finds `delivery` (12 units away), ignores non-drivable `tractor` (5 units) and far `delivery_flat` (200 units)
+    check isl[].nearestOtherDriveable(20.0f) == 2
+    check isl[].nearestOtherDriveable(8.0f) == -1
+
+    # Map-view cycling skips non-drivable `tractor` and reaches `delivery_flat` regardless of distance
+    check isl[].cycleDriveableVehicle().get == VehicleId("island_01_v3")
+    check isl[].cycleDriveableVehicle().get == VehicleId("island_01_v4")
+    check isl[].cycleDriveableVehicle().get == VehicleId("island_01_v1")
+

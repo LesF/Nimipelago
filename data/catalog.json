@@ -1,11 +1,36 @@
 {
   "schemaVersion": 1,
   "resources": [
-    { "id": "timber", "name": "Timber", "category": "rcRaw", "unit": "logs" },
-    { "id": "iron_ore", "name": "Iron Ore", "category": "rcRaw", "unit": "tonnes" },
-    { "id": "planks", "name": "Planks", "category": "rcComponent", "unit": "bundles" },
-    { "id": "iron_plate", "name": "Iron Plate", "category": "rcComponent", "unit": "plates" },
-    { "id": "cargo_sloop", "name": "Cargo Sloop", "category": "rcVessel", "unit": "ships" }
+    {
+      "id": "timber",
+      "name": "Timber",
+      "category": "rcRaw",
+      "unit": "logs"
+    },
+    {
+      "id": "iron_ore",
+      "name": "Iron Ore",
+      "category": "rcRaw",
+      "unit": "tonnes"
+    },
+    {
+      "id": "planks",
+      "name": "Planks",
+      "category": "rcComponent",
+      "unit": "bundles"
+    },
+    {
+      "id": "iron_plate",
+      "name": "Iron Plate",
+      "category": "rcComponent",
+      "unit": "plates"
+    },
+    {
+      "id": "cargo_sloop",
+      "name": "Cargo Sloop",
+      "category": "rcVessel",
+      "unit": "ships"
+    }
   ],
   "recipes": [
     {
@@ -14,7 +39,12 @@
       "tier": 1,
       "cycleSeconds": 2.0,
       "inputs": [],
-      "outputs": [{ "resource": "timber", "qty": 2.0 }]
+      "outputs": [
+        {
+          "resource": "timber",
+          "qty": 2.0
+        }
+      ]
     },
     {
       "id": "mine_iron",
@@ -22,23 +52,48 @@
       "tier": 1,
       "cycleSeconds": 3.0,
       "inputs": [],
-      "outputs": [{ "resource": "iron_ore", "qty": 2.0 }]
+      "outputs": [
+        {
+          "resource": "iron_ore",
+          "qty": 2.0
+        }
+      ]
     },
     {
       "id": "saw_planks",
       "name": "Saw Planks",
       "tier": 1,
       "cycleSeconds": 2.0,
-      "inputs": [{ "resource": "timber", "qty": 2.0 }],
-      "outputs": [{ "resource": "planks", "qty": 3.0 }]
+      "inputs": [
+        {
+          "resource": "timber",
+          "qty": 2.0
+        }
+      ],
+      "outputs": [
+        {
+          "resource": "planks",
+          "qty": 3.0
+        }
+      ]
     },
     {
       "id": "smelt_iron",
       "name": "Smelt Iron Plate",
       "tier": 1,
       "cycleSeconds": 3.0,
-      "inputs": [{ "resource": "iron_ore", "qty": 2.0 }],
-      "outputs": [{ "resource": "iron_plate", "qty": 2.0 }]
+      "inputs": [
+        {
+          "resource": "iron_ore",
+          "qty": 2.0
+        }
+      ],
+      "outputs": [
+        {
+          "resource": "iron_plate",
+          "qty": 2.0
+        }
+      ]
     },
     {
       "id": "build_sloop",
@@ -46,10 +101,21 @@
       "tier": 1,
       "cycleSeconds": 10.0,
       "inputs": [
-        { "resource": "planks", "qty": 10.0 },
-        { "resource": "iron_plate", "qty": 6.0 }
+        {
+          "resource": "planks",
+          "qty": 10.0
+        },
+        {
+          "resource": "iron_plate",
+          "qty": 6.0
+        }
       ],
-      "outputs": [{ "resource": "cargo_sloop", "qty": 1.0 }]
+      "outputs": [
+        {
+          "resource": "cargo_sloop",
+          "qty": 1.0
+        }
+      ]
     }
   ],
   "buildings": [
@@ -58,28 +124,57 @@
       "name": "Resource Extractor",
       "kind": "bkExtractor",
       "tier": 1,
-      "buildCost": [{ "resource": "timber", "qty": 5.0 }],
-      "allowedRecipes": ["log_timber", "mine_iron"]
+      "modelPath": "assets/City Kit - Industrial/Models/GLB format/building-n.glb",
+      "scale": 8.0,
+      "buildCost": [
+        {
+          "resource": "timber",
+          "qty": 5.0
+        }
+      ],
+      "allowedRecipes": [
+        "log_timber",
+        "mine_iron"
+      ]
     },
     {
       "id": "workshop",
       "name": "Workshop",
       "kind": "bkProcessor",
       "tier": 1,
+      "modelPath": "assets/City Kit - Industrial/Models/GLB format/building-m.glb",
+      "scale": 8.0,
       "buildCost": [
-        { "resource": "timber", "qty": 6.0 },
-        { "resource": "iron_ore", "qty": 4.0 }
+        {
+          "resource": "timber",
+          "qty": 6.0
+        },
+        {
+          "resource": "iron_ore",
+          "qty": 4.0
+        }
       ],
-      "allowedRecipes": ["saw_planks", "smelt_iron"]
+      "allowedRecipes": [
+        "saw_planks",
+        "smelt_iron"
+      ]
     },
     {
       "id": "dock",
       "name": "Shipping Dock",
       "kind": "bkDock",
       "tier": 1,
+      "modelPath": "",
+      "scale": 1.0,
       "buildCost": [
-        { "resource": "planks", "qty": 8.0 },
-        { "resource": "iron_plate", "qty": 4.0 }
+        {
+          "resource": "planks",
+          "qty": 8.0
+        },
+        {
+          "resource": "iron_plate",
+          "qty": 4.0
+        }
       ],
       "allowedRecipes": []
     },
@@ -88,12 +183,89 @@
       "name": "Shipyard",
       "kind": "bkShipyard",
       "tier": 1,
+      "modelPath": "",
+      "scale": 1.0,
       "buildCost": [
-        { "resource": "planks", "qty": 10.0 },
-        { "resource": "iron_plate", "qty": 6.0 }
+        {
+          "resource": "planks",
+          "qty": 10.0
+        },
+        {
+          "resource": "iron_plate",
+          "qty": 6.0
+        }
       ],
-      "allowedRecipes": ["build_sloop"]
+      "allowedRecipes": [
+        "build_sloop"
+      ]
+    }
+  ],
+  "vehicles": [
+    {
+      "id": "truck",
+      "name": "Pickup Truck",
+      "modelPath": "assets/Car Kit/Models/GLB format/truck.glb",
+      "scale": 3.0,
+      "driveable": true,
+      "maxSpeed": 42.0,
+      "turnRateDeg": 85.0,
+      "bumperOffset": 1.65,
+      "bumperHeight": 0.95
+    },
+    {
+      "id": "truck_flat",
+      "name": "Flatbed Truck",
+      "modelPath": "assets/Car Kit/Models/GLB format/truck-flat.glb",
+      "scale": 3.0,
+      "driveable": true,
+      "maxSpeed": 40.0,
+      "turnRateDeg": 82.0,
+      "bumperOffset": 1.55,
+      "bumperHeight": 0.95
+    },
+    {
+      "id": "delivery",
+      "name": "Delivery Van",
+      "modelPath": "assets/Car Kit/Models/GLB format/delivery.glb",
+      "scale": 3.0,
+      "driveable": true,
+      "maxSpeed": 38.0,
+      "turnRateDeg": 78.0,
+      "bumperOffset": 1.80,
+      "bumperHeight": 1.05
+    },
+    {
+      "id": "delivery_flat",
+      "name": "Flatbed Delivery",
+      "modelPath": "assets/Car Kit/Models/GLB format/delivery-flat.glb",
+      "scale": 3.0,
+      "driveable": true,
+      "maxSpeed": 38.0,
+      "turnRateDeg": 78.0,
+      "bumperOffset": 1.80,
+      "bumperHeight": 1.05
+    },
+    {
+      "id": "tractor",
+      "name": "Tractor",
+      "modelPath": "assets/Car Kit/Models/GLB format/tractor.glb",
+      "scale": 3.0,
+      "driveable": false,
+      "maxSpeed": 0.0,
+      "turnRateDeg": 0.0,
+      "bumperOffset": 1.25,
+      "bumperHeight": 1.0
+    },
+    {
+      "id": "tractor_shovel",
+      "name": "Loader Tractor",
+      "modelPath": "assets/Car Kit/Models/GLB format/tractor-shovel.glb",
+      "scale": 3.0,
+      "driveable": false,
+      "maxSpeed": 0.0,
+      "turnRateDeg": 0.0,
+      "bumperOffset": 1.40,
+      "bumperHeight": 1.0
     }
   ]
 }
-

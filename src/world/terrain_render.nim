@@ -56,59 +56,33 @@ uniform float rockSlope;
 uniform vec3 fogColor;
 uniform float fogDensity;
 
-float hash(vec2 p) {
-    p = fract(p * vec2(123.34, 456.21));
-    p += dot(p, p + 45.32);
-    return fract(p.x * p.y);
-}
-
-float vnoise(vec2 p) {
-    vec2 i = floor(p);
-    vec2 f = fract(p);
-    vec2 u = f * f * (3.0 - 2.0 * f);
-    return mix(mix(hash(i), hash(i + vec2(1, 0)), u.x),
-               mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), u.x), u.y);
-}
-
-float fbm(vec2 p) {
-    float v = 0.0, a = 0.5;
-    for (int i = 0; i < 4; i++) { v += a * vnoise(p); p = p * 2.03 + 17.1; a *= 0.5; }
-    return v;
-}
-
 void main()
 {
-    vec3 normal = normalize(fragNormal);
+    vec3 normal = normalize(fragNormal + vec3(0.0, 0.0001, 0.0));
     vec2 p = fragPosition.xz;
     float dist = length(viewPos - fragPosition);
-    float detail = clamp(1.0 - dist / 350.0, 0.0, 1.0);
 
-    float macroN = fbm(p * 0.008);
-    float midN   = fbm(p * 0.07);
-    float fineN  = vnoise(p * 1.7);
-    float microN = vnoise(p * 7.0);
+    // Lightweight deterministic variation (replaces 10-layer per-pixel fBM).
+    float macroN = 0.5 + 0.5 * sin(p.x * 0.017) * cos(p.y * 0.019);
+    float midN   = 0.5 + 0.5 * sin(p.x * 0.11 + p.y * 0.07);
 
     float h = (fragPosition.y - seaLevel) / maxHeight;
     float slope = 1.0 - normal.y;
-    float j = (midN - 0.5) * 0.08;
+    float j = (midN - 0.5) * 0.05;
     float hh = h + j;
 
     vec3 sand = mix(vec3(0.74, 0.68, 0.49), vec3(0.86, 0.80, 0.62), midN);
-    sand *= mix(1.0, 0.88 + 0.24 * fineN, detail);
 
     vec3 grass = mix(vec3(0.17, 0.34, 0.10), vec3(0.36, 0.50, 0.16), macroN);
     grass = mix(grass, vec3(0.45, 0.48, 0.22), smoothstep(0.25, 0.5, hh) * 0.6);
-    float fuzz = microN * 0.6 + fineN * 0.4;
-    grass *= mix(1.0, 0.65 + 0.7 * fuzz, detail);
-    grass *= 0.85 + 0.3 * midN;
+    grass *= 0.90 + 0.20 * midN;
 
-    float strata = sin(fragPosition.y * 0.9 + midN * 5.0) * 0.5 + 0.5;
+    float strata = sin(fragPosition.y * 0.9 + midN * 3.0) * 0.5 + 0.5;
     vec3 rock = mix(vec3(0.33, 0.31, 0.29), vec3(0.52, 0.50, 0.47), strata * 0.6 + macroN * 0.4);
-    rock *= mix(1.0, 0.8 + 0.4 * fineN, detail);
 
-    vec3 snow = vec3(0.93, 0.95, 1.0) * mix(1.0, 0.94 + 0.06 * fineN, detail);
+    vec3 snow = vec3(0.93, 0.95, 1.0);
 
-    vec3 seabed = vec3(0.30, 0.34, 0.27) * (0.8 + 0.4 * midN);
+    vec3 seabed = vec3(0.30, 0.34, 0.27) * (0.85 + 0.3 * midN);
 
     float sandW  = 1.0 - smoothstep(0.015, 0.045, hh);
     float rockW  = max(smoothstep(rockSlope - 0.09, rockSlope + 0.09, slope + j), smoothstep(0.5, 0.65, hh));
@@ -117,15 +91,19 @@ void main()
     vec3 col = mix(grass, sand, sandW);
     col = mix(col, rock, rockW);
     col = mix(col, snow, snowW);
-    if (hh < 0.0) col = mix(sand * 0.75, seabed, smoothstep(0.0, -0.12, hh));
+    if (hh < 0.0) col = mix(sand * 0.75, seabed, smoothstep(0.0, 0.12, -hh));
 
     vec3 L = normalize(lightDir);
     float diff = max(dot(normal, L), 0.0);
-    vec3 viewDir = normalize(viewPos - fragPosition);
-    float spec = pow(max(dot(normal, normalize(L + viewDir)), 0.0), 24.0) * (0.05 + 0.3 * snowW);
+    vec3 toView = viewPos - fragPosition;
+    vec3 viewDir = normalize(toView + vec3(0.0, 0.0001, 0.0));
+    vec3 halfVec = L + viewDir;
+    float hLen = length(halfVec);
+    vec3 H = (hLen > 0.0001) ? (halfVec / hLen) : L;
+    float spec = pow(max(dot(normal, H), 0.0001), 24.0) * (0.05 + 0.3 * snowW);
     vec3 lit = col * (ambientLight.rgb + diff * lightColor.rgb) + spec * lightColor.rgb;
 
-    float fog = 1.0 - exp(-dist * fogDensity);
+    float fog = clamp(1.0 - exp(-dist * fogDensity), 0.0, 1.0);
     finalColor = vec4(mix(lit, fogColor, fog) * colDiffuse.rgb, 1.0);
 }
 """
@@ -225,13 +203,30 @@ proc updateTerrain*(tr: var TerrainRenderer, t: Terrain) =
   tr.applyMapUniforms(t.def)
 
 proc setFogDensity*(tr: TerrainRenderer, density: float32) =
-  setShaderValue(tr.shader, tr.locFogDensity, density)
+  if tr.locFogDensity.int32 >= 0:
+    setShaderValue(tr.shader, tr.locFogDensity, density)
 
 proc setViewPos*(tr: TerrainRenderer, pos: Vector3) =
-  setShaderValue(tr.shader, tr.locViewPos, pos)
+  if tr.locViewPos.int32 >= 0:
+    setShaderValue(tr.shader, tr.locViewPos, pos)
 
-proc drawTerrainAndSea*(tr: TerrainRenderer) =
+proc drawTerrain*(tr: TerrainRenderer) =
   drawModel(Model(tr.model), Vector3(x: 0, y: 0, z: 0), 1.0f, White)
+
+proc drawSea*(tr: TerrainRenderer) =
   drawPlane(Vector3(x: 0, y: tr.seaLevel, z: 0),
             Vector2(x: tr.worldSize * 4, y: tr.worldSize * 4),
             Color(r: 30, g: 95, b: 145, a: 170))
+
+proc drawTerrainAndSea*(tr: TerrainRenderer) =
+  tr.drawTerrain()
+  tr.drawSea()
+
+proc unloadTerrain*(tr: var TerrainRenderer) =
+  ## Must be called before `closeWindow()` so OpenGL destructors run with a valid context.
+  ## Clear the copied shader reference on the model before resetting to prevent a double-free.
+  if Model(tr.model).materialCount > 0:
+    zeroMem(addr Model(tr.model).materials[0].shader, sizeof(Shader))
+  reset(tr.model)
+  reset(tr.mesh)
+  reset(tr.shader)

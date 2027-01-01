@@ -33,6 +33,15 @@ type
     status*: FactoryStatus
     efficiency*: float32
 
+  Vehicle* = object
+    id*: VehicleId
+    typeId*: VehicleTypeId
+    x*: float32
+    z*: float32
+    yawDeg*: float32
+    speed*: float32
+    driveable*: bool
+
   Shipment* = object
     fromIsland*: IslandId
     toIsland*: IslandId
@@ -49,6 +58,8 @@ type
     shipsBuilt*: int
     inventory*: Inventory
     factories*: seq[Factory]
+    vehicles*: seq[Vehicle]
+    activeVehicleId*: Option[VehicleId]
     delivered*: Table[ResourceId, float32]
 
   WorldState* = object
@@ -110,6 +121,8 @@ proc initIslandState*(def: IslandDef, unlocked: bool): IslandState =
     shipsBuilt: 0,
     inventory: initInventory(),
     factories: @[],
+    vehicles: @[],
+    activeVehicleId: none(VehicleId),
     delivered: initTable[ResourceId, float32]()
   )
 
@@ -155,6 +168,78 @@ proc placeFactory*(isl: var IslandState, cat: Catalog, def: IslandDef,
     efficiency: eff
   )
   true
+
+# ---------------------------------------------------------------- Vehicles
+proc spawnVehicle*(isl: var IslandState, cat: Catalog, typeId: VehicleTypeId,
+                   x, z: float32, yawDeg = 0.0f): Option[VehicleId] =
+  if not cat.hasVehicle(typeId): return none(VehicleId)
+  let vDef = cat.getVehicle(typeId)
+  let vid = VehicleId(string(isl.id) & "_v" & $(isl.vehicles.len + 1))
+  isl.vehicles.add Vehicle(
+    id: vid,
+    typeId: typeId,
+    x: x,
+    z: z,
+    yawDeg: yawDeg,
+    speed: 0.0f,
+    driveable: vDef.driveable
+  )
+  if vDef.driveable and isl.activeVehicleId.isNone:
+    isl.activeVehicleId = some(vid)
+  some(vid)
+
+func findVehicleIndex*(isl: IslandState, id: VehicleId): int =
+  for i, v in isl.vehicles:
+    if v.id == id: return i
+  -1
+
+func activeVehicleIndex*(isl: IslandState): int =
+  if isl.activeVehicleId.isSome:
+    let idx = isl.findVehicleIndex(isl.activeVehicleId.get)
+    if idx >= 0 and isl.vehicles[idx].driveable:
+      return idx
+  for i, v in isl.vehicles:
+    if v.driveable: return i
+  -1
+
+proc selectVehicle*(isl: var IslandState, id: VehicleId): bool =
+  let idx = isl.findVehicleIndex(id)
+  if idx < 0 or not isl.vehicles[idx].driveable: return false
+  let prev = isl.activeVehicleIndex
+  if prev >= 0 and prev != idx:
+    isl.vehicles[prev].speed = 0.0f
+  isl.activeVehicleId = some(id)
+  true
+
+proc cycleDriveableVehicle*(isl: var IslandState): Option[VehicleId] =
+  ## Selects the next driveable vehicle regardless of proximity (used in map view).
+  if isl.vehicles.len == 0: return none(VehicleId)
+  let cur = isl.activeVehicleIndex
+  let startIdx = if cur >= 0: cur else: -1
+  for step in 1 .. isl.vehicles.len:
+    let idx = (startIdx + step) mod isl.vehicles.len
+    if isl.vehicles[idx].driveable:
+      discard isl.selectVehicle(isl.vehicles[idx].id)
+      return some(isl.vehicles[idx].id)
+  none(VehicleId)
+
+func nearestOtherDriveable*(isl: IslandState, maxDist: float32): int =
+  ## Returns index of the closest other driveable vehicle within `maxDist`, or -1.
+  let cur = isl.activeVehicleIndex
+  if cur < 0: return -1
+  let cx = isl.vehicles[cur].x
+  let cz = isl.vehicles[cur].z
+  var bestIdx = -1
+  var bestDistSq = maxDist * maxDist
+  for i, v in isl.vehicles:
+    if i == cur or not v.driveable: continue
+    let dx = v.x - cx
+    let dz = v.z - cz
+    let dSq = dx * dx + dz * dz
+    if dSq <= bestDistSq:
+      bestDistSq = dSq
+      bestIdx = i
+  bestIdx
 
 proc buildDock*(isl: var IslandState, cat: Catalog, dockBuildingId: BuildingId): bool =
   if isl.hasDock or not cat.hasBuilding(dockBuildingId): return false

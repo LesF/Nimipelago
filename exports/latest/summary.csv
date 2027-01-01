@@ -1,0 +1,3 @@
+island_id,name,tier,unlocked,completed,has_dock,ships_built,factory_count,next_island
+island_01,First Landing,1,true,false,false,0,2,island_02
+island_02,Iron Ridge,2,false,false,false,0,0,

@@ -1,0 +1,4 @@
+island_id,resource_id,resource_name,stored,produced_total,consumed_total,delivered,input_per_min,output_per_min,net_per_min
+island_01,timber,Timber,7.00,24.00,37.00,0.00,60.00,60.00,0.00
+island_01,iron_ore,Iron Ore,6.00,0.00,4.00,0.00,0.00,0.00,0.00
+island_01,planks,Planks,36.00,36.00,0.00,0.00,0.00,90.00,90.00
